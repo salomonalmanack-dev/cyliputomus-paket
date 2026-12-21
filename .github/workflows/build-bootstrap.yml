@@ -1,0 +1,205 @@
+name: Build Bootstrap Termux
+on:
+  workflow_dispatch:
+    inputs:
+      uji_cepat:
+        description: "Uji tulis cepat saja (sekitar 5 menit, tidak membangun bootstrap)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      PAKET: com.salomo.cyliputomus
+    steps:
+      - name: Validasi variabel
+        env:
+          SHA: ${{ vars.TERMUX_PACKAGES_SHA || 'cf66dc3c713ca044e71f717a3c7695d593107453' }}
+        run: |
+          if ! echo "$SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "Bootstrap: BERHENTI. Isi variabel TERMUX_PACKAGES_SHA dengan 40 karakter SHA commit termux/termux-packages yang disetujui." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Kosongkan ruang disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+          df -h / | tail -1
+
+      - name: Ambil termux-packages (resmi, dikunci ke satu commit)
+        env:
+          SHA: ${{ vars.TERMUX_PACKAGES_SHA || 'cf66dc3c713ca044e71f717a3c7695d593107453' }}
+        run: |
+          git init -q termux-packages
+          cd termux-packages
+          git remote add origin https://github.com/termux/termux-packages
+          git fetch -q --depth 1 origin "$SHA"
+          git checkout -q FETCH_HEAD
+          [ "$(git rev-parse HEAD)" = "$SHA" ] || { echo "SHA hasil ambil tidak sama dengan yang dikunci" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+          echo "termux-packages diambil pada commit $SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: "Atur nama paket (cara fork resmi, TERMUX_APP__PACKAGE_NAME di scripts/properties.sh)"
+        working-directory: termux-packages
+        run: |
+          F=scripts/properties.sh
+          grep -q '^TERMUX_APP__PACKAGE_NAME="com.termux"$' "$F" || { echo "Baris TERMUX_APP__PACKAGE_NAME bawaan tidak ditemukan; format properties.sh berubah" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+          sed -i "s|^TERMUX_APP__PACKAGE_NAME=\"com.termux\"\$|TERMUX_APP__PACKAGE_NAME=\"$PAKET\"|" "$F"
+          grep -n '^TERMUX_APP__PACKAGE_NAME=' "$F" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: "termux-tools: ganti sisa path com.termux di skrip teks (pkg, login, dll.) saat dibangun"
+        working-directory: termux-packages
+        run: |
+          F=packages/termux-tools/build.sh
+          ! grep -q 'termux_step_post_massage' "$F" || { echo "termux-tools sudah punya post_massage; sesuaikan"; exit 1; }
+          cat >> "$F" <<'EOS'
+
+          termux_step_post_massage() {
+          	grep -rlI '/data/data/com\.termux/' . | xargs -r sed -i 's|/data/data/com\.termux/|/data/data/com.salomo.cyliputomus/|g'
+          }
+          EOS
+
+      - name: "Arahkan zip hasil ke output/ (profil AppArmor resmi hanya mengizinkan tulis ke termux-packages/output/)"
+        working-directory: termux-packages
+        run: |
+          python3 - <<'PY'
+          p = "scripts/build-bootstraps.sh"
+          s = open(p).read()
+          a = 'mv -f "${BOOTSTRAP_TMPDIR}/bootstrap-${1}.zip" "$TERMUX_PACKAGES_DIRECTORY/"'
+          b = 'mv -f "${BOOTSTRAP_TMPDIR}/bootstrap-${1}.zip" "$TERMUX_PACKAGES_DIRECTORY/output/"'
+          if s.count(a) != 1:
+              raise SystemExit("Baris mv bawaan tidak ditemukan tepat satu kali; skrip termux-packages berubah")
+          open(p, "w").write(s.replace(a, b))
+          PY
+          grep -n 'bootstrap-${1}.zip" "$TERMUX_PACKAGES_DIRECTORY' scripts/build-bootstraps.sh | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p output && chmod a+rwx output
+
+      - name: "Uji tulis cepat (hanya bila dicentang)"
+        if: ${{ inputs.uji_cepat }}
+        working-directory: termux-packages
+        run: |
+          set +e
+          ./scripts/run-docker.sh bash -c 'cd /home/builder/termux-packages && echo ok > output/uji.zip && mv -f output/uji.zip output/uji2.zip && echo TULIS_OUTPUT=OK; (echo x > uji-akar.zip) 2>/dev/null && echo TULIS_AKAR=BOLEH || echo TULIS_AKAR=DITOLAK' 2>&1 | tee ../uji.log
+          if grep -q 'TULIS_OUTPUT=OK' ../uji.log; then
+            echo "Uji tulis: wadah BISA menulis dan memindah berkas di output/ ($(grep -o 'TULIS_AKAR=[A-Z]*' ../uji.log)). Jalankan lagi tanpa centang untuk membangun bootstrap." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Uji tulis: GAGAL menulis ke output/. Salin log langkah ini." >> "$GITHUB_STEP_SUMMARY"; exit 1
+          fi
+
+      - name: "Bangun bootstrap aarch64 (build-bootstraps.sh di dalam Docker resmi; ulang bila unduhan sumber gagal)"
+        if: ${{ !inputs.uji_cepat }}
+        working-directory: termux-packages
+        run: |
+          set +e
+          : > ../build-bootstrap.log
+          for N in 1 2 3 4; do
+            ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures aarch64 2>&1 | tee ../percobaan.log
+            RC=${PIPESTATUS[0]}
+            cat ../percobaan.log >> ../build-bootstrap.log
+            [ "$RC" -eq 0 ] && [ -f output/bootstrap-aarch64.zip ] && { mv -f output/bootstrap-aarch64.zip bootstrap-aarch64.zip; echo "Bootstrap: dibangun pada percobaan ke-$N" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+            if grep -Eq 'Failed to download|Connection timed out|Could not resolve host|curl: \([0-9]+\)' ../percobaan.log; then
+              echo "Bootstrap: percobaan ke-$N gagal karena unduhan sumber (kode $RC): $(grep -E 'Failed to download' ../percobaan.log | tail -1). Diulang." >> "$GITHUB_STEP_SUMMARY"
+              sleep 30
+            else
+              break
+            fi
+          done
+          {
+            echo "Bootstrap: GAGAL dibangun (kode $RC, percobaan ke-$N). Salin seluruh ringkasan ini; log lengkap ada di artefak build-bootstrap-log."
+            echo "Disk: $(df -h / | tail -1)"
+            echo "Baris galat terakhir:"
+            echo '```'
+            grep -nE 'error:|ERROR|Error [0-9]|No space left|fatal|Failed|undefined reference|Permission denied|Killed|Terminated' ../build-bootstrap.log | tail -15 | cut -c1-300
+            echo '```'
+            echo "40 baris terakhir:"
+            echo '```'
+            tail -40 ../build-bootstrap.log | cut -c1-300
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: "Bangun paket uji untuk repositori (tree)"
+        if: ${{ !inputs.uji_cepat }}
+        working-directory: termux-packages
+        run: ./scripts/run-docker.sh ./build-package.sh -a aarch64 tree
+
+      - name: "Verifikasi hasil (zip utuh, SYMLINKS.txt, tanpa path com.termux)"
+        if: ${{ !inputs.uji_cepat }}
+        working-directory: termux-packages
+        run: |
+          set +e
+          ringkas() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; echo "$1"; }
+          unzip -tq bootstrap-aarch64.zip > /dev/null || { ringkas "Bootstrap: zip rusak"; exit 1; }
+          unzip -p bootstrap-aarch64.zip SYMLINKS.txt > /dev/null || { ringkas "Bootstrap: SYMLINKS.txt tidak ada"; exit 1; }
+          rm -rf /tmp/bs && mkdir /tmp/bs && unzip -q bootstrap-aarch64.zip -d /tmp/bs
+          BARU=$(grep -rl --binary-files=text "/data/data/$PAKET/files" /tmp/bs | wc -l)
+          LAMA=$(grep -rl --binary-files=text "/data/data/com.termux/files" /tmp/bs | wc -l)
+          ringkas "Berkas memuat path $PAKET: $BARU; berkas masih memuat path com.termux: $LAMA"
+          [ "$LAMA" -eq 0 ] || { grep -rl --binary-files=text "/data/data/com.termux/files" /tmp/bs | head -20 | sed 's|/tmp/bs/||' >> "$GITHUB_STEP_SUMMARY"; }
+          [ "$BARU" -gt 0 ] || { ringkas "Bootstrap: GAGAL verifikasi, tidak ada path $PAKET di dalamnya"; exit 1; }
+          sha256sum bootstrap-aarch64.zip | cut -d' ' -f1 > bootstrap-aarch64.zip.sha256
+          ringkas "SHA-256 bootstrap (isi ke variabel BOOTSTRAP_SHA256): $(cat bootstrap-aarch64.zip.sha256)"
+          ringkas "Ukuran: $(du -h bootstrap-aarch64.zip | cut -f1)"
+
+      - name: "Terbitkan bootstrap dan repositori apt (rilis apt-aarch64)"
+        if: ${{ !inputs.uji_cepat }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          B=termux-packages/bootstrap-aarch64.zip
+          for S in bin/pkg bin/login; do
+            ! unzip -p "$B" "$S" | grep -q '/data/data/com.termux/' || { echo "$S masih memuat com.termux"; exit 1; }
+          done
+          mkdir repo
+          for F in termux-packages/output/*.deb; do cp "$F" "repo/$(basename "$F" | tr -c 'A-Za-z0-9._\n-' '_')"; done
+          cd repo
+          apt-ftparchive packages . > Packages
+          gzip -9kf Packages
+          apt-ftparchive release . > ../Release && mv ../Release .
+          cp "../$B" "../$B.sha256" .
+          gh release view apt-aarch64 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create apt-aarch64 -R "$GITHUB_REPOSITORY" --title "Bootstrap dan repositori apt (aarch64)" --notes "termux-packages $(git -C ../termux-packages rev-parse HEAD)"
+          gh release upload apt-aarch64 -R "$GITHUB_REPOSITORY" --clobber ./*
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: build-bootstrap-log, path: build-bootstrap.log, if-no-files-found: ignore }
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && !inputs.uji_cepat }}
+        with:
+          if-no-files-found: ignore
+          name: Bootstrap-aarch64
+          path: |
+            termux-packages/bootstrap-aarch64.zip
+            termux-packages/bootstrap-aarch64.zip.sha256
+
+  uji:
+    needs: bootstrap
+    if: ${{ !inputs.uji_cepat }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Gerbang B0-14 di lingkungan Android (termux-docker), dengan prefix Clyputomus"
+        env:
+          URL: https://github.com/${{ github.repository }}/releases/download/apt-aarch64
+        run: |
+          set -e
+          R=$PWD/root; U=$R/files/usr; mkdir -p $U $R/files/home
+          curl -fsSL "$URL/bootstrap-aarch64.zip" -o b.zip
+          unzip -q b.zip -d $U
+          while IFS= read -r L; do T=${L%%←*}; N=${L#*←}; mkdir -p "$U/$(dirname "$N")"; ln -sfn "$T" "$U/$N"; done < $U/SYMLINKS.txt
+          chmod -R u+rwX $U/bin $U/libexec $U/lib/apt
+          mkdir -p $U/tmp
+          echo "deb [trusted=yes] $URL/ ./" > $U/etc/apt/sources.list
+          cp uji.sh $R/uji.sh
+          sudo chown -R 1000:1000 $R
+          docker run --rm --security-opt seccomp=unconfined -v $R:/data/data/com.salomo.cyliputomus termux/termux-docker:aarch64 \
+            /data/data/com.salomo.cyliputomus/files/usr/bin/bash /data/data/com.salomo.cyliputomus/uji.sh 2>&1 | tee uji.log
+          grep -q 'GERBANG=LOLOS' uji.log
+          echo "Gerbang kesiapan (simulasi Android): LOLOS" >> "$GITHUB_STEP_SUMMARY"
