@@ -21,3 +21,4 @@ pkg	python-rpds-py	OK
 pip	pydantic	OK	
 pip	fastapi	OK	
 pip	openai	OK	
+pip	anthropic	OK	
