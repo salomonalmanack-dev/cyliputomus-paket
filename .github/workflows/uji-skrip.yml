@@ -1,26 +1,23 @@
-name: Uji unduh_paket_awal.sh di Termux
+name: Uji paket di Termux
 on:
   push:
     branches: [uji-skrip]
-    paths: [unduh_paket_awal.sh, .github/workflows/uji-skrip.yml]
+    paths: [.github/workflows/uji-skrip.yml, uji-paket.sh]
+permissions:
+  contents: write
 jobs:
   uji:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: Jalankan skrip di termux-docker aarch64
+      - name: Uji semua paket di termux-docker aarch64
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ ! -f unduh_paket_awal.sh ]; then echo "Skrip belum diunggah" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          set +e
-          docker run --name t --security-opt seccomp=unconfined -v "$PWD:/uji:ro" termux/termux-docker:aarch64 bash -c 'cp /uji/unduh_paket_awal.sh "$HOME/" && bash "$HOME/unduh_paket_awal.sh"'
-          rc=$?
-          docker cp t:/data/data/com.termux/files/home/.clyputomus/logs ./logs
-          { echo "Kode keluar: $rc"; echo '```'; grep -E 'GAGAL|SEBAGIAN|TIDAK_DIPASANG' logs/hasil_terakhir.tsv; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          exit $rc
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: log-uji-skrip
-          path: logs
-          if-no-files-found: ignore
+          mkdir out; chmod 777 out; cp uji-paket.sh out/
+          docker run -d --name t --security-opt seccomp=unconfined -v "$PWD/out:/out" termux/termux-docker:aarch64 bash /out/uji-paket.sh
+          git config user.name uji; git config user.email uji@users.noreply.github.com
+          simpan(){ [ -f out/hasil.tsv ] || return 0; cp out/hasil.tsv hasil-uji.tsv; git add hasil-uji.tsv; git commit -qm "Hasil uji" && git push -q || true; }
+          while [ "$(docker inspect -f '{{.State.Running}}' t)" = true ]; do sleep 120; simpan; done
+          docker logs t | tail -30; simpan
