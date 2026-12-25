@@ -22,3 +22,6 @@ pip	pydantic	OK
 pip	fastapi	OK	
 pip	openai	OK	
 pip	anthropic	OK	
+pip	litellm[proxy]==1.106.2	GAGAL	ERROR: Ignored the following versions that require a different python version: 1.83.10 Requires-Python >=3.10,<3.14; 1.83.11 Requires-Python >=3.10,<3.14; 1.83.12 Requires-Python >=3.10,<3.14; 1.83.13 Requires-Python >=3
+pip	portkey-ai	OK	
+pip	cloudflare	OK	
