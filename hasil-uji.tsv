@@ -26,3 +26,25 @@ pkg	android-tools	OK
 pkg	termux-api	OK
 pkg	python-lxml	OK
 pkg	mediainfo	OK
+pkg	opencv-python	OK
+pkg	python-pillow	OK
+pkg	python-numpy	OK
+pkg	imagemagick	OK
+pkg	tesseract	OK
+pkg	sox	OK
+pkg	rubberband	OK
+pkg	bun	OK
+pkg	rust	OK
+pkg	golang	OK
+pkg	gh	OK
+pkg	rclone	OK
+pkg	axel	OK
+pkg	croc	OK
+pkg	proot-distro	OK
+pkg	btop	GAGAL	E: Unable to locate package btop
+pkg	fastfetch	OK
+pkg	fzf	OK
+pkg	bat	OK
+pkg	yq	OK
+pkg	poppler	OK
+pkg	qpdf	OK
