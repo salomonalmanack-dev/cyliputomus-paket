@@ -35,3 +35,9 @@ pip	fireworks-ai	OK
 pip	openrouter	OK	
 pip	sambanova	OK	
 pip	zai-sdk	OK	
+pip	qianfan	GAGAL	  error: subprocess-exited-with-error       src/crc32c/ext/crc32c_arm64.c:85:5: error: always_inline function '__crc32cd' requires target feature 'crc', but would be inlined into function '_crc32c_hw_arm64' that is compi
+pip	perplexityai	OK	
+pip	xai-sdk	OK	
+pip	replicate	OK	
+pip	browser-use	OK	
+pip	qdrant-client	OK	
