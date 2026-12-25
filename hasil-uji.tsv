@@ -41,3 +41,5 @@ pip	xai-sdk	OK
 pip	replicate	OK	
 pip	browser-use	OK	
 pip	qdrant-client	OK	
+pip	llama-index-core	OK	sumber
+pip	librosa	OK	
