@@ -16,8 +16,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir out; chmod 777 out; cp uji-paket.sh out/
-          docker run -d --name t --security-opt seccomp=unconfined -v "$PWD/out:/out" termux/termux-docker:aarch64 bash /out/uji-paket.sh
+          docker run -d --name ujitmx --security-opt seccomp=unconfined -v "$PWD/out:/out" termux/termux-docker:aarch64 bash /out/uji-paket.sh
           git config user.name uji; git config user.email uji@users.noreply.github.com
           simpan(){ [ -f out/hasil.tsv ] || return 0; cp out/hasil.tsv hasil-uji.tsv; git add hasil-uji.tsv; git commit -qm "Hasil uji" && git push -q || true; }
-          while [ "$(docker inspect -f '{{.State.Running}}' t)" = true ]; do sleep 120; simpan; done
-          docker logs t | tail -30; simpan
+          while [ "$(docker inspect -f '{{.State.Running}}' ujitmx)" = true ]; do sleep 120; simpan; done
+          docker logs ujitmx 2>&1 | tail -30; simpan
