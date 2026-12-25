@@ -43,3 +43,4 @@ pip	browser-use	OK
 pip	qdrant-client	OK	
 pip	llama-index-core	OK	sumber
 pip	librosa	OK	
+pip	jupyter	GAGAL	  error: subprocess-exited-with-error       ../meson.build:4:13: ERROR: Could not execute command `/data/data/com.termux/files/usr/tmp/pip-install-koqc5bw6/turbohtml_cc65e38fb45340c5b04175367dfbbf26/tools/generate_versio
