@@ -88,3 +88,23 @@ pkg	python-onnxruntime	OK
 pkg	python-pymupdf	OK
 pkg	python-soxr	OK
 pkg	python-tiktoken	OK
+pkg	python-tokenizers	OK
+pip	gallery-dl	OK	
+pip	huggingface-hub	OK	
+pip	pydantic	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	watchdog	OK	sumber
+pip	httpx	OK	
+pip	requests	OK	
+pip	websockets	OK	
+pip	fastapi	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	pytest	OK	
+pip	loguru	OK	
+pip	apscheduler	OK	
+pip	uiautomator2	OK	sumber
+pip	Appium-Python-Client	OK	
+pip	playwright	OK	sumber
+pip	browser-use	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	beautifulsoup4	OK	
+pip	trafilatura	OK	
+pip	scenedetect	OK	
+pip	moviepy	OK	
