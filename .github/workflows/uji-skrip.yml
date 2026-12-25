@@ -1,0 +1,26 @@
+name: Uji unduh_paket_awal.sh di Termux
+on:
+  push:
+    branches: [uji-skrip]
+    paths: [unduh_paket_awal.sh, .github/workflows/uji-skrip.yml]
+jobs:
+  uji:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Jalankan skrip di termux-docker aarch64
+        run: |
+          if [ ! -f unduh_paket_awal.sh ]; then echo "Skrip belum diunggah" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          set +e
+          docker run --name t --security-opt seccomp=unconfined -v "$PWD:/uji:ro" termux/termux-docker:aarch64 bash -c 'cp /uji/unduh_paket_awal.sh "$HOME/" && bash "$HOME/unduh_paket_awal.sh"'
+          rc=$?
+          docker cp t:/data/data/com.termux/files/home/.clyputomus/logs ./logs
+          { echo "Kode keluar: $rc"; echo '```'; grep -E 'GAGAL|SEBAGIAN|TIDAK_DIPASANG' logs/hasil_terakhir.tsv; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-uji-skrip
+          path: logs
+          if-no-files-found: ignore
