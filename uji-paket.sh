@@ -1,0 +1,16 @@
+export DEBIAN_FRONTEND=noninteractive
+R=/out/hasil.tsv
+I(){ pkg_name=$1; if timeout 900 apt-get install -y -o Dpkg::Options::=--force-confold $1 >/out/last.log 2>&1; then echo -e "pkg\t$1\tOK" >>$R; else echo -e "pkg\t$1\tGAGAL\t$(grep -E '^E:|rror' /out/last.log|tail -1|cut -c1-160)" >>$R; fi; }
+D=$(date -u -d "14 days ago" +%Y-%m-%dT%H:%M:%SZ); T=https://termux-user-repository.github.io/pypi/
+P(){ for mode in "--only-binary=:all:" ""; do if timeout 900 python -m pip install --no-cache-dir --break-system-packages $mode --uploaded-prior-to $D --extra-index-url $T "$1" >/out/last.log 2>&1; then echo -e "pip\t$1\tOK\t$([ -z "$mode" ] && echo sumber)" >>$R; return; fi; done; echo -e "pip\t$1\tGAGAL\t$(grep -E 'ERROR|rror:' /out/last.log|head -2|tr '\n\t' '  '|cut -c1-200)" >>$R; }
+N(){ if timeout 900 npm install -g "$1" >/out/last.log 2>&1; then echo -e "npm\t$1\tOK" >>$R; else echo -e "npm\t$1\tGAGAL\t$(grep -E 'ERR' /out/last.log|head -3|tr '\n\t' '  '|cut -c1-200)" >>$R; fi; }
+pkg update -y >/out/last.log 2>&1; apt-get -y -o Dpkg::Options::=--force-confold upgrade >>/out/last.log 2>&1
+I x11-repo; I tur-repo; apt-get update >/dev/null 2>&1
+for p in python python-pip git ffmpeg sqlite nodejs-lts openssl-tool htop tmux nano ripgrep fd tree jq parallel curl wget rsync aria2 python-yt-dlp uv ruff android-tools termux-api python-lxml mediainfo opencv-python python-pillow python-numpy imagemagick tesseract sox rubberband bun rust golang gh rclone axel croc proot-distro btop fastfetch fzf bat yq poppler qpdf mupdf-tools pandoc ghostscript postgresql redis duckdb restic age openssh nmap httpie socat netcat-openbsd cloudflared nginx caddy cronie make 7zip clang cmake ninja pkg-config binutils libffi libjpeg-turbo libzmq build-essential python-cryptography python-grpcio python-psutil python-msgpack python-rpds-py python-greenlet python-scipy python-llvmlite python-onnxruntime python-pymupdf python-soxr python-tiktoken python-tokenizers; do I $p; done
+export ANDROID_API_LEVEL=$(getprop ro.build.version.sdk 2>/dev/null); export ANDROID_API_LEVEL=${ANDROID_API_LEVEL:-24}
+cp $R /out/pkg.tsv; touch /out/tahap1
+for p in gallery-dl huggingface-hub pydantic watchdog httpx requests websockets fastapi pytest loguru apscheduler uiautomator2 Appium-Python-Client playwright browser-use beautifulsoup4 trafilatura scenedetect moviepy av imageio fonttools pysubs2 pydub librosa edge-tts python-docx openpyxl python-pptx PyYAML Jinja2 markitdown rank-bm25 qdrant-client llama-index-core jupyter ansible-core gptcache tiktoken ipython black flask ocrmypdf "litellm[proxy]==1.106.2" portkey-ai cloudflare openai helicone-helpers google-genai boto3 azure-identity anthropic cohere "mistralai!=2.4.6" groq cerebras-cloud-sdk together fireworks-ai openrouter novita-client sambanova zai-sdk tencentcloud-sdk-python-hunyuan qianfan perplexityai xai-sdk replicate; do P "$p"; done
+touch /out/tahap2
+for p in appium @playwright/mcp promptfoo pnpm repomix @toon-format/toon omniroute @maximhq/bifrost @portkey-ai/gateway ai @ai-sdk/gateway; do N "$p"; done
+if GOBIN=$PREFIX/bin timeout 1800 go install tailscale.com/cmd/tailscale@latest tailscale.com/cmd/tailscaled@latest >/out/last.log 2>&1; then echo -e "go\ttailscale\tOK" >>$R; else echo -e "go\ttailscale\tGAGAL\t$(tail -2 /out/last.log|tr '\n\t' '  '|cut -c1-200)" >>$R; fi
+touch /out/selesai
