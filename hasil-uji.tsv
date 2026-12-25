@@ -155,3 +155,16 @@ pip	tencentcloud-sdk-python-hunyuan	OK
 pip	qianfan	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
 pip	perplexityai	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
 pip	xai-sdk	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	replicate	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+npm	appium	OK
+npm	@playwright/mcp	OK
+npm	promptfoo	GAGAL	
+npm	pnpm	OK
+npm	repomix	OK
+npm	@toon-format/toon	OK
+npm	omniroute	OK
+npm	@maximhq/bifrost	OK
+npm	@portkey-ai/gateway	OK
+npm	ai	OK
+npm	@ai-sdk/gateway	OK
+go	tailscale	GAGAL	package tailscale.com/cmd/tailscaled  imports tailscale.com/feature/ssh: build constraints exclude all Go files in /data/data/com.termux/files/home/go/pkg/mod/tailscale.com@v1.106.8/feature/ssh 
