@@ -108,3 +108,32 @@ pip	beautifulsoup4	OK
 pip	trafilatura	OK	
 pip	scenedetect	OK	
 pip	moviepy	OK	
+pip	av	OK	sumber
+pip	imageio	OK	
+pip	fonttools	OK	
+pip	pysubs2	OK	
+pip	pydub	OK	
+pip	librosa	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/numba/ does not provide upload-time metadata. 
+pip	edge-tts	OK	
+pip	python-docx	OK	
+pip	openpyxl	OK	
+pip	python-pptx	OK	
+pip	PyYAML	OK	
+pip	Jinja2	OK	
+pip	markitdown	OK	
+pip	rank-bm25	OK	
+pip	qdrant-client	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	llama-index-core	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	jupyter	GAGAL	  error: subprocess-exited-with-error       ERROR: Index https://termux-user-repository.github.io/pypi/ninja/ does not provide upload-time metadata. 
+pip	ansible-core	OK	
+pip	gptcache	OK	
+pip	tiktoken	OK	
+pip	ipython	OK	
+pip	black	OK	
+pip	flask	OK	
+pip	ocrmypdf	OK	
+pip	litellm[proxy]==1.106.2	GAGAL	  error: subprocess-exited-with-error       ERROR: Index https://termux-user-repository.github.io/pypi/maturin/ does not provide upload-time metadata. 
+pip	portkey-ai	GAGAL	  error: subprocess-exited-with-error       ERROR: Index https://termux-user-repository.github.io/pypi/maturin/ does not provide upload-time metadata. 
+pip	cloudflare	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	openai	GAGAL	  error: subprocess-exited-with-error       ERROR: Index https://termux-user-repository.github.io/pypi/maturin/ does not provide upload-time metadata. 
+pip	helicone-helpers	OK	
