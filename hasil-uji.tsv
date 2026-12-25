@@ -137,3 +137,18 @@ pip	portkey-ai	GAGAL	  error: subprocess-exited-with-error       ERROR: Index ht
 pip	cloudflare	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
 pip	openai	GAGAL	  error: subprocess-exited-with-error       ERROR: Index https://termux-user-repository.github.io/pypi/maturin/ does not provide upload-time metadata. 
 pip	helicone-helpers	OK	
+pip	google-genai	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	boto3	OK	
+pip	azure-identity	OK	
+pip	anthropic	GAGAL	  error: subprocess-exited-with-error       ERROR: Index https://termux-user-repository.github.io/pypi/maturin/ does not provide upload-time metadata. 
+pip	cohere	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	mistralai!=2.4.6	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	groq	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	cerebras-cloud-sdk	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	together	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	fireworks-ai	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	openrouter	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	novita-client	OK	
+pip	sambanova	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	zai-sdk	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	tencentcloud-sdk-python-hunyuan	OK	
