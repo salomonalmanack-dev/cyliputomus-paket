@@ -1,0 +1,23 @@
+name: Uji paket di Termux
+on:
+  push:
+    branches: [uji-2]
+    paths: [.github/workflows/uji-skrip.yml, uji-paket2.sh]
+permissions:
+  contents: write
+jobs:
+  uji:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Uji semua paket di termux-docker aarch64
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out; chmod 777 out; cp uji-paket2.sh out/
+          docker run -d --name ujitmx --security-opt seccomp=unconfined -v "$PWD/out:/out" termux/termux-docker:aarch64 bash /out/uji-paket2.sh
+          git config user.name uji; git config user.email uji@users.noreply.github.com
+          simpan(){ [ -f out/hasil.tsv ] || return 0; cp out/hasil.tsv hasil-uji.tsv; git add hasil-uji.tsv; git commit -qm "Hasil uji" && git push -q || true; }
+          while [ "$(docker inspect -f '{{.State.Running}}' ujitmx)" = true ]; do sleep 120; simpan; done
+          docker logs ujitmx 2>&1 | tail -30; simpan
