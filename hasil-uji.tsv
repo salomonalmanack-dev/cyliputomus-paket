@@ -152,3 +152,6 @@ pip	novita-client	OK
 pip	sambanova	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
 pip	zai-sdk	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
 pip	tencentcloud-sdk-python-hunyuan	OK	
+pip	qianfan	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	perplexityai	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
+pip	xai-sdk	GAGAL	ERROR: Index https://termux-user-repository.github.io/pypi/pydantic-core/ does not provide upload-time metadata. 
