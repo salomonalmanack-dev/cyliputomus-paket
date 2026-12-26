@@ -15,3 +15,5 @@ pkg	git	OK
 pkg	python3.13	OK
 pkg	termux-exec	OK
 uji	qianfan	GAGAL	  Building wheel for crc32c (pyproject.toml): finished with status 'error'   error: subprocess-exited-with-error       src/crc32c/ext/crc32c_arm64.c:88:20: error: always_inline function 'vmull_p64' requires target feature 'aes', but would be inlined into function '_crc32c_hw_arm64' that is compiled without support for 'aes'       src/crc32c/ext/crc32c_arm64.c:89:20: error: always_inline function '
+uji	jupyter	GAGAL	  Preparing metadata (pyproject.toml): finished with status 'error'   error: subprocess-exited-with-error       ../meson.build:4:13: ERROR: Could not execute command `/data/data/com.termux/files/usr/tmp/pip-install-usaocgsi/turbohtml_b65f775cd6504915a6242e302281c1c4/tools/generate_version.py`.   note: This error originates from a subprocess, and is likely not a problem with pip. error: metadata-ge
+uji	jupyter-alt	OK
