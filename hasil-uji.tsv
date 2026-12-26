@@ -1,46 +1,6 @@
-pkg	btop	OK
 pkg	python	OK
 pkg	python-pip	OK
 pkg	clang	OK
 pkg	make	OK
 pkg	cmake	OK
 pkg	ninja	OK
-pkg	rust	OK
-pkg	pkg-config	OK
-pkg	binutils	OK
-pkg	libffi	OK
-pkg	openssl	OK
-pkg	ffmpeg	OK
-pkg	libzmq	OK
-pkg	python-scipy	OK
-pkg	python-llvmlite	OK
-pkg	python-numpy	OK
-pkg	python-cryptography	OK
-pkg	python-grpcio	OK
-pkg	python-rpds-py	OK
-pip	pydantic	OK	
-pip	fastapi	OK	
-pip	openai	OK	
-pip	anthropic	OK	
-pip	litellm[proxy]==1.106.2	GAGAL	ERROR: Ignored the following versions that require a different python version: 1.83.10 Requires-Python >=3.10,<3.14; 1.83.11 Requires-Python >=3.10,<3.14; 1.83.12 Requires-Python >=3.10,<3.14; 1.83.13 Requires-Python >=3
-pip	portkey-ai	OK	
-pip	cloudflare	OK	
-pip	google-genai	OK	
-pip	cohere	OK	
-pip	mistralai!=2.4.6	OK	
-pip	groq	OK	
-pip	cerebras-cloud-sdk	OK	
-pip	together	OK	
-pip	fireworks-ai	OK	
-pip	openrouter	OK	
-pip	sambanova	OK	
-pip	zai-sdk	OK	
-pip	qianfan	GAGAL	  error: subprocess-exited-with-error       src/crc32c/ext/crc32c_arm64.c:85:5: error: always_inline function '__crc32cd' requires target feature 'crc', but would be inlined into function '_crc32c_hw_arm64' that is compi
-pip	perplexityai	OK	
-pip	xai-sdk	OK	
-pip	replicate	OK	
-pip	browser-use	OK	
-pip	qdrant-client	OK	
-pip	llama-index-core	OK	sumber
-pip	librosa	OK	
-pip	jupyter	GAGAL	  error: subprocess-exited-with-error       ../meson.build:4:13: ERROR: Could not execute command `/data/data/com.termux/files/usr/tmp/pip-install-koqc5bw6/turbohtml_cc65e38fb45340c5b04175367dfbbf26/tools/generate_versio
