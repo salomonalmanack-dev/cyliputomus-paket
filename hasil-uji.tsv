@@ -4,3 +4,8 @@ pkg	clang	OK
 pkg	make	OK
 pkg	cmake	OK
 pkg	ninja	OK
+pkg	rust	OK
+pkg	pkg-config	OK
+pkg	binutils	OK
+pkg	libffi	OK
+pkg	openssl	OK
