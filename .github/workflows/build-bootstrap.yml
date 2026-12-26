@@ -146,6 +146,12 @@ jobs:
           ringkas "SHA-256 bootstrap (isi ke variabel BOOTSTRAP_SHA256): $(cat bootstrap-aarch64.zip.sha256)"
           ringkas "Ukuran: $(du -h bootstrap-aarch64.zip | cut -f1)"
 
+      - name: Rapikan nama .deb (titik dua ditolak penyimpanan artefak)
+        if: ${{ !inputs.uji_cepat }}
+        working-directory: termux-packages/output
+        run: |
+          for F in *.deb; do n=${F//[^A-Za-z0-9._-]/_}; [ "$n" = "$F" ] || sudo mv -n "$F" "$n"; done
+
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.uji_cepat }}
         with:
