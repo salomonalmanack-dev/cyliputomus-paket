@@ -151,12 +151,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
+          sudo apt-get update
+          sudo apt-get install -y apt-utils
           B=termux-packages/bootstrap-aarch64.zip
           for S in bin/pkg bin/login; do
             ! unzip -p "$B" "$S" | grep -q '/data/data/com.termux/' || { echo "$S masih memuat com.termux"; exit 1; }
           done
           mkdir repo
-          for F in termux-packages/output/*.deb; do cp "$F" "repo/$(basename "$F" | tr -c 'A-Za-z0-9._\n-' '_')"; done
+          shopt -s nullglob
+          DEBS=(termux-packages/output/*.deb)
+          [ "${#DEBS[@]}" -gt 0 ] || { echo "tidak ada berkas .deb di output/"; exit 1; }
+          for F in "${DEBS[@]}"; do cp "$F" "repo/$(basename "$F" | tr -c 'A-Za-z0-9._-' '_')"; done
           cd repo
           apt-ftparchive packages . > Packages
           gzip -9kf Packages
