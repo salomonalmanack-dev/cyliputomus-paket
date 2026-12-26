@@ -9,3 +9,9 @@ pkg	pkg-config	OK
 pkg	binutils	OK
 pkg	libffi	OK
 pkg	openssl	OK
+pkg	golang	OK
+pkg	nodejs-lts	OK
+pkg	git	OK
+pkg	python3.13	OK
+pkg	termux-exec	OK
+uji	qianfan	GAGAL	  Building wheel for crc32c (pyproject.toml): finished with status 'error'   error: subprocess-exited-with-error       src/crc32c/ext/crc32c_arm64.c:88:20: error: always_inline function 'vmull_p64' requires target feature 'aes', but would be inlined into function '_crc32c_hw_arm64' that is compiled without support for 'aes'       src/crc32c/ext/crc32c_arm64.c:89:20: error: always_inline function '
